@@ -185,6 +185,44 @@ of the note:
 An export always shows the whole diagram, however far you have panned or
 zoomed. A PNG gets your theme's background unless you turn that off.
 
+### Shapes that open notes
+
+A diagram can be a map of your vault. Give a shape the name of a note and it
+stands for that note:
+
+- **Alt + click** the shape to open the note. Hold **Ctrl** (or **Cmd**) as
+  well to open it in a new tab.
+- Or select the shape: a link with the note's name appears beside the
+  selection in the block's header.
+
+There is no extra syntax. The name is the shape's text, looked up the way
+Obsidian looks up a `[[link]]`. It works while editing, in Reading mode and
+in the Expand view.
+
+<p align="center">
+  <img src="assets/note-links.gif" alt="In an architecture diagram, the Payments shape is selected, a link named Payments appears in the block header, and clicking it opens the Payments note with its own diagram" width="760">
+</p>
+
+### Live diagrams
+
+An SFL document can hold data and react to it: a `DataSource` keeps values,
+properties follow them with `<-` and `<->`, and components such as switches,
+sliders, checkboxes and buttons change them. In a note such a diagram runs:
+flip a switch and everything bound to it follows. That makes a note a place
+for a working prototype of a screen, a formula you can move with a slider, or
+a small model you can try out.
+
+- What you change while it runs is not written into the note. The diagram
+  starts over from its text when the note is opened again.
+- While editing a note, a live block has a **Run / Edit** button. **Run** lets
+  the components respond. **Edit** gives you the canvas back, to drag, resize
+  and rename shapes.
+- In Reading mode and in the Expand view a live diagram always runs.
+
+<p align="center">
+  <img src="assets/live-diagram.gif" alt="A settings screen drawn in a note: clicking its Wi-Fi and Bluetooth switches, a checkbox, an Airplane mode button and Reset changes the screen and its status line" width="760">
+</p>
+
 ### Settings
 
 **Settings → Stickyflow** has:
@@ -194,6 +232,7 @@ zoomed. A PNG gets your theme's background unless you turn that off.
 - **Open blocks on their code**: show the SFL source first.
 - **Live preview next to the code**: open the editing split with the preview
   already showing.
+- **Shapes link to notes** and **Run live diagrams**: turn either off.
 - **PNG resolution** (1x, 2x, 3x) and **Transparent PNG background** for
   exports.
 
