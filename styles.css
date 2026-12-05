@@ -125,6 +125,52 @@
   pointer-events: none;
 }
 
+/* The header button for a selected shape that names a note (noteLinks.ts). It
+   sits right after the selection text and reads as a link to that note. */
+.sfl-header-info:has(+ .sfl-note-link) {
+  flex: 0 1 auto;
+}
+
+.sfl-header > .sfl-note-link {
+  display: inline-flex;
+  flex: 0 1 auto;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+  max-width: 40%;
+  height: auto;
+  margin-right: auto;
+  padding: 2px 8px;
+  font-size: 11px;
+  color: var(--text-accent);
+  background: transparent;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 999px;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.sfl-header > .sfl-note-link .sfl-btn-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sfl-header > .sfl-note-link .sfl-btn-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.sfl-header > .sfl-note-link .svg-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.sfl-header > .sfl-note-link:hover {
+  color: var(--text-accent-hover);
+  background: var(--interactive-hover);
+}
+
 .sfl-toolbar .sfl-sep {
   width: 1px;
   align-self: stretch;

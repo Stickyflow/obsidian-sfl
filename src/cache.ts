@@ -33,6 +33,8 @@ export interface CacheEntry {
   unbindKeyboard: () => void;
   /** Disconnects the ResizeObserver that auto-refits an un-touched camera. */
   unbindResize: () => void;
+  /** Tears down the shape-to-note binding for the current mount (see noteLinks.ts). */
+  unbindLinks: () => void;
   /** Set once the reader pans or zooms by hand; cleared by "Fit". While false,
    *  a block resize refits the diagram; once true, the camera is left alone. */
   cameraTouched: boolean;
@@ -86,6 +88,7 @@ export function destroyEntry(key: string, entry: CacheEntry): void {
   entry.unbindNav();
   entry.unbindKeyboard();
   entry.unbindResize();
+  entry.unbindLinks();
   entry.editing?.destroy();
   entry.viewer.destroy();
   entry.rootEl.remove();
