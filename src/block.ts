@@ -20,6 +20,9 @@ import { buildToolbar, DIAGRAM_HINT, selectionSummary } from './toolbar';
 import { bindViewerCamera, mountViewer } from './viewerMount';
 import { editableEditorForNote, writeBlockSource } from './writeBack';
 
+// How long after a mount the pane's mode is read once more (see mountInteractive).
+const MODE_SETTLE_MS = 400;
+
 export class SflBlock extends MarkdownRenderChild {
   private key: string | null = null;
 
@@ -112,6 +115,20 @@ export class SflBlock extends MarkdownRenderChild {
     container.addClass('sfl-preview--interactive');
 
     const editable = editableEditorForNote(this.app, this.ctx.sourcePath, container) !== null;
+    // A block drawn while its pane switches between Reading and editing can
+    // read the mode the pane is leaving. Once the switch has settled (a layout
+    // change, or a moment after the mount when none follows), a block that got
+    // it wrong is mounted again.
+    const recheck = (): void => {
+      if ((editableEditorForNote(this.app, this.ctx.sourcePath, container) !== null) !== editable) {
+        this.unload();
+        container.empty();
+        this.load();
+      }
+    };
+    this.registerEvent(this.app.workspace.on('layout-change', recheck));
+    const settle = window.setTimeout(recheck, MODE_SETTLE_MS);
+    this.register(() => window.clearTimeout(settle));
 
     const header = container.createDiv('sfl-header');
     const info = header.createDiv('sfl-header-info');

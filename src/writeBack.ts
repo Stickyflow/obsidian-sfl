@@ -12,22 +12,32 @@ export type SaveResult = { ok: true; source: string } | { ok: false; message: st
 
 // The Editor for this note *if* it's open in editing mode. Reading-mode panes
 // report `'preview'` and are treated as no editor, so Code view stays read-only.
-// `block` is the element of the block that asks: while a pane switches to
-// Reading mode its view can still report `'source'` as the reading view is
-// drawn, so a pane whose reading view holds the block does not count.
+// `block` is the element of the block that asks. While a pane switches mode its
+// view can still report the mode it is leaving as the block is drawn, so for
+// the pane that holds the block, where the block sits decides: in the editor it
+// is editable, in the reading view that pane does not count.
 export function editableEditorForNote(app: App, sourcePath: string, block?: HTMLElement): Editor | null {
+  const inEditor = block !== undefined && block.closest('.markdown-source-view') !== null;
   const inReadingView = block !== undefined && block.closest('.markdown-reading-view') !== null;
+  let other: Editor | null = null;
   for (const leaf of app.workspace.getLeavesOfType('markdown')) {
     const view = leaf.view;
-    if (!(view instanceof MarkdownView) || view.file?.path !== sourcePath || view.getMode() !== 'source') {
+    if (!(view instanceof MarkdownView) || view.file?.path !== sourcePath) {
       continue;
     }
-    if (inReadingView && block !== undefined && view.containerEl.contains(block)) {
-      continue;
+    if (block !== undefined && view.containerEl.contains(block)) {
+      if (inEditor) {
+        return view.editor;
+      }
+      if (inReadingView) {
+        continue;
+      }
     }
-    return view.editor;
+    if (view.getMode() === 'source' && other === null) {
+      other = view.editor;
+    }
   }
-  return null;
+  return other;
 }
 
 // Whole-body write-back: validate the new SFL, re-locate the fenced block,
