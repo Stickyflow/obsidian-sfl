@@ -20,6 +20,7 @@ import {
 } from 'stickyflow/interaction';
 import type { OwnerRef } from 'stickyflow/viewer';
 import type { CacheEntry, Gestures } from './cache';
+import { showSource } from './live';
 import { addConnectedShape, bareId, connectAt, type Direction, type EditResult, qualify, shapeTypeOf } from './sfl/edits';
 import { errorMessage } from './render';
 
@@ -50,7 +51,7 @@ export function bindGestures(entry: CacheEntry): Gestures {
   const fail = (message: string): void => {
     new Notice(message);
     // Drop the gesture's live preview and show the text as it is.
-    entry.viewer.update({ source: entry.doc.rendered });
+    showSource(entry, { source: entry.doc.rendered });
   };
 
   const flush = (): void => {

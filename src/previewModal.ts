@@ -1,6 +1,7 @@
 import { type App, Modal } from 'obsidian';
 import type { Viewer } from 'stickyflow/viewer';
 import { type CameraState, zoomBy } from './camera';
+import { attachLive, type LiveDocument } from './live';
 import { openExportMenu } from './export';
 import { bindNoteLinks } from './noteLinks';
 import { errorMessage } from './render';
@@ -54,6 +55,10 @@ export class SflPreviewModal extends Modal {
       return;
     }
 
+    // A preview only looks: its components always take presses (no canvas editing here).
+    const live: LiveDocument | null = attachLive(viewer, this.source, {
+      isOn: () => this.getSettings().liveDocuments,
+    });
     const camera: CameraState = { viewer, cameraTouched: false };
     makeIconButton(toolbar, 'zoom-out', '', 'Zoom out', () => {
       camera.cameraTouched = true;
@@ -107,6 +112,7 @@ export class SflPreviewModal extends Modal {
       unbinds.unbindNav();
       unbinds.unbindKeyboard();
       unbinds.unbindResize();
+      live?.destroy();
       viewer.destroy();
     };
 

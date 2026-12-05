@@ -30,6 +30,7 @@
 //   noteLinks.ts         shapes named after a note: Alt+click and the header button open it
 //   render.ts            static SVG fallback and parse-error helpers
 //   writeBack.ts         Save: writing a draft into the note through the editor
+//   live.ts              the binding runtime of a live diagram (data, components, handlers)
 //   codeView/codeView.ts the Code view (read-only <pre> or editable textarea)
 //   codeView/highlight.ts SFL syntax highlighting
 //   codeView/ownerLines.ts canvas click to source-lines reveal
