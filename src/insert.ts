@@ -13,6 +13,7 @@ const STARTER: string[] = [
   '',
   'Style Box {',
   '  shape: rounded_rectangle',
+  '  cornerRadius: 10',
   '  fill: "#4f46e5"',
   '  stroke: "#312e81"',
   '  strokeWidth: 2',

@@ -140,7 +140,7 @@ export class SflSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName('Transparent PNG background')
-      .setDesc("Leave the background out of a PNG. When off, a PNG gets the background colour of your theme.")
+      .setDesc("Leave the background out of a PNG. When off, a PNG gets the background color of your theme.")
       .addToggle((toggle) =>
         toggle.setValue(settings.exportTransparent).onChange((value) => {
           settings.exportTransparent = value;
