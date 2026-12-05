@@ -256,6 +256,7 @@ export class SflBlock extends MarkdownRenderChild {
     entry.unbindLinks = bindNoteLinks({
       app: this.app,
       viewer: entry.viewer,
+      root: entry.rootEl,
       sourcePath: this.ctx.sourcePath,
       getSettings: this.getSettings,
       anchor: info,

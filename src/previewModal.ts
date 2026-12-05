@@ -94,6 +94,7 @@ export class SflPreviewModal extends Modal {
     const unbindLinks = bindNoteLinks({
       app: this.app,
       viewer,
+      root: rootEl,
       sourcePath: this.sourcePath,
       getSettings: this.getSettings,
       anchor: info,

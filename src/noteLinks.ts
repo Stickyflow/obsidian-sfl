@@ -24,6 +24,8 @@ export interface NoteLink {
 export interface NoteLinkContext {
   app: App;
   viewer: Viewer;
+  /** The element the viewer draws into, to read a shape's text from. */
+  root: HTMLElement;
   /** The note the diagram sits in. */
   sourcePath: string;
   getSettings: SettingsReader;
@@ -40,13 +42,29 @@ export function normaliseLabel(label: string | undefined): string {
   return (label ?? '').replace(/\s*[\r\n]+\s*/g, ' ').trim();
 }
 
+/** The text of a canvas owner. The viewer reports it for the element that was
+ *  hit, and a shape is drawn as more than one element of which only one carries
+ *  the text, so a missing label is read from the drawing. */
+export function ownerLabel(root: HTMLElement, owner: OwnerRef): string {
+  const own = normaliseLabel(owner.label);
+  if (own !== '') {
+    return own;
+  }
+  for (const el of Array.from(root.querySelectorAll('[data-sf-id][aria-label]'))) {
+    if (el.getAttribute('data-sf-id') === owner.id) {
+      return normaliseLabel(el.getAttribute('aria-label') ?? '');
+    }
+  }
+  return '';
+}
+
 /** The note a canvas owner stands for, or null. Links, unnamed shapes, names that
  *  resolve to no file, and the note the diagram sits in all give null. */
-export function resolveNoteLink(app: App, owner: OwnerRef, sourcePath: string): NoteLink | null {
+export function resolveNoteLink(app: App, root: HTMLElement, owner: OwnerRef, sourcePath: string): NoteLink | null {
   if (owner.role === 'link') {
     return null;
   }
-  const linktext = normaliseLabel(owner.label);
+  const linktext = ownerLabel(root, owner);
   if (linktext === '') {
     return null;
   }
@@ -78,7 +96,7 @@ export function bindNoteLinks(ctx: NoteLinkContext): () => void {
     if (!event.modifiers.alt || !enabled()) {
       return;
     }
-    const link = resolveNoteLink(app, event.owner, sourcePath);
+    const link = resolveNoteLink(app, ctx.root, event.owner, sourcePath);
     if (link) {
       open(link, event.modifiers.ctrl || event.modifiers.meta);
     }
@@ -95,12 +113,12 @@ export function bindNoteLinks(ctx: NoteLinkContext): () => void {
   const paintSelection = (): void => {
     removeButton();
     const selection = viewer.getSelection();
-    const link = enabled() && selection.length === 1 ? resolveNoteLink(app, selection[0], sourcePath) : null;
+    const link = enabled() && selection.length === 1 ? resolveNoteLink(app, ctx.root, selection[0], sourcePath) : null;
     const parent = ctx.anchor.parentElement;
     if (!link || !parent) {
       return;
     }
-    const created = makeIconButton(parent, 'file-symlink', '', `Open ${link.name} (or Alt+click the shape)`, (event) => {
+    const created = makeIconButton(parent, 'arrow-up-right', link.name, `Open ${link.name} (or Alt+click the shape)`, (event) => {
       if (enabled()) {
         open(link, event.ctrlKey || event.metaKey);
       }
