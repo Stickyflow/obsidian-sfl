@@ -2,6 +2,7 @@ import { type App, Modal } from 'obsidian';
 import type { Viewer } from 'stickyflow/viewer';
 import { type CameraState, zoomBy } from './camera';
 import { openExportMenu } from './export';
+import { bindNoteLinks } from './noteLinks';
 import { errorMessage } from './render';
 import type { SettingsReader } from './settings';
 import { DIAGRAM_HINT, makeIconButton, selectionSummary } from './toolbar';
@@ -90,8 +91,17 @@ export class SflPreviewModal extends Modal {
 
     const unbinds: CameraUnbinds = bindViewerCamera(rootEl, camera);
     const unsubscribeSelection = viewer.on('selectionChange', paintInfo);
+    const unbindLinks = bindNoteLinks({
+      app: this.app,
+      viewer,
+      sourcePath: this.sourcePath,
+      getSettings: this.getSettings,
+      anchor: info,
+      onOpen: () => this.close(),
+    });
 
     this.cleanup = () => {
+      unbindLinks();
       unsubscribeSelection();
       unbinds.unbindNav();
       unbinds.unbindKeyboard();

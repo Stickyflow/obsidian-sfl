@@ -15,6 +15,8 @@ export interface SflSettings {
   exportScale: number;
   /** Export a PNG without a background instead of the theme's. */
   exportTransparent: boolean;
+  /** A shape named after a note opens that note on Alt+click, and the header shows a button for it. */
+  noteLinks: boolean;
 }
 
 export const DEFAULT_SETTINGS: SflSettings = {
@@ -23,6 +25,7 @@ export const DEFAULT_SETTINGS: SflSettings = {
   previewWithCode: false,
   exportScale: 2,
   exportTransparent: false,
+  noteLinks: true,
 };
 
 export const BLOCK_HEIGHT = { min: 220, max: 1200, step: 20 };
@@ -49,6 +52,7 @@ export function readSettings(stored: unknown): SflSettings {
     previewWithCode: merged.previewWithCode === true,
     exportScale: scale >= 1 && scale <= 3 ? scale : DEFAULT_SETTINGS.exportScale,
     exportTransparent: merged.exportTransparent === true,
+    noteLinks: merged.noteLinks !== false,
   };
 }
 
@@ -119,6 +123,16 @@ export class SflSettingTab extends PluginSettingTab {
       .addToggle((toggle) =>
         toggle.setValue(settings.previewWithCode).onChange((value) => {
           settings.previewWithCode = value;
+          save();
+        }),
+      );
+
+    new Setting(containerEl)
+      .setName('Shapes link to notes')
+      .setDesc('A shape named after a note opens that note on Alt+click, and the block header gets a button for it.')
+      .addToggle((toggle) =>
+        toggle.setValue(settings.noteLinks).onChange((value) => {
+          settings.noteLinks = value;
           save();
         }),
       );

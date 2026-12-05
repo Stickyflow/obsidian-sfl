@@ -11,6 +11,7 @@ import { buildCodeView } from './codeView/codeView';
 import { DraftState } from './draft';
 import { openExportMenu } from './export';
 import { bindGestures } from './gestures';
+import { bindNoteLinks } from './noteLinks';
 import { type ActiveBlock, adoptActiveBlock, notifyActiveBlock, setActiveBlock } from './palette/activeBlock';
 import { SflPreviewModal } from './previewModal';
 import { errorMessage, isExportContext, renderStatic } from './render';
@@ -85,6 +86,7 @@ export class SflBlock extends MarkdownRenderChild {
       unbindNav: () => {},
       unbindKeyboard: () => {},
       unbindResize: () => {},
+      unbindLinks: () => {},
       cameraTouched: false,
       showCode: settings.startInCode,
       // The editing split is textarea-only unless the settings say otherwise:
@@ -247,6 +249,17 @@ export class SflBlock extends MarkdownRenderChild {
       apply: commit,
     };
     adoptActiveBlock(palette);
+
+    // Shapes that name a note open it (noteLinks.ts). Rebound on every mount,
+    // since the header is new each time; the previous binding is released first.
+    entry.unbindLinks();
+    entry.unbindLinks = bindNoteLinks({
+      app: this.app,
+      viewer: entry.viewer,
+      sourcePath: this.ctx.sourcePath,
+      getSettings: this.getSettings,
+      anchor: info,
+    });
 
     reconcile();
     // Unsubscribe on this child's unload; a child that re-adopts a cached

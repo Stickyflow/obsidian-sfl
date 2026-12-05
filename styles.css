@@ -125,6 +125,24 @@
   pointer-events: none;
 }
 
+/* The header button for a selected shape that names a note (noteLinks.ts). */
+.sfl-header > .sfl-note-link {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 3px 7px;
+  color: var(--text-normal);
+  background: var(--interactive-normal);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.sfl-header > .sfl-note-link:hover {
+  background: var(--interactive-hover);
+}
+
 .sfl-toolbar .sfl-sep {
   width: 1px;
   align-self: stretch;

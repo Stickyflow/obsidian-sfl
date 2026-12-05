@@ -27,6 +27,7 @@
 //   previewModal.ts      the "Expand" bigger-preview modal
 //   viewerMount.ts       viewer setup and camera bindings shared by block and modal
 //   export.ts            the export menu: copy or save the diagram as PNG/SVG
+//   noteLinks.ts         shapes named after a note: Alt+click and the header button open it
 //   render.ts            static SVG fallback and parse-error helpers
 //   writeBack.ts         Save: writing a draft into the note through the editor
 //   codeView/codeView.ts the Code view (read-only <pre> or editable textarea)
