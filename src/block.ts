@@ -7,6 +7,7 @@ import type { Viewer } from 'stickyflow/viewer';
 import { type CacheEntry, cacheKey, DESTROY_GRACE_MS, destroyEntry, viewerCache } from './cache';
 import { zoomBy } from './camera';
 import { buildCodeView } from './codeView/codeView';
+import { DraftState } from './draft';
 import { openExportMenu } from './export';
 import { bindGestures } from './gestures';
 import { type ActiveBlock, adoptActiveBlock, notifyActiveBlock, setActiveBlock } from './palette/activeBlock';
@@ -53,14 +54,7 @@ export class SflBlock extends MarkdownRenderChild {
       // The block's text changed underneath this viewer (edited by hand in the
       // note, a sync, a git checkout). Follow it; a clean draft follows too, a
       // dirty one is left for the Save guard to reconcile.
-      if (this.source !== cached.source) {
-        const draftWasClean = cached.draft === cached.source;
-        cached.source = this.source;
-        if (draftWasClean) {
-          cached.draft = this.source;
-          cached.draftValid = true;
-        }
-      }
+      cached.doc.followNote(this.source);
       this.mountInteractive(container, cached, key);
       return;
     }
@@ -95,10 +89,7 @@ export class SflBlock extends MarkdownRenderChild {
       // The editing split is textarea-only unless the settings say otherwise:
       // you open Code to write SFL, and reveal the render with "Show preview".
       previewHidden: !settings.previewWithCode,
-      source: this.source,
-      draft: this.source,
-      draftValid: true,
-      rendered: this.source,
+      doc: new DraftState(this.source),
       liveTimer: null,
       caret: null,
       refocusAfterSave: false,
@@ -135,16 +126,16 @@ export class SflBlock extends MarkdownRenderChild {
       // (or in Diagram view) the viewer isn't visible, so leave it be — it's
       // refreshed the moment it's shown again. Diagram view always shows
       // exactly what's in the note.
-      let want = entry.source;
+      let want = entry.doc.source;
       if (previewOn) {
-        want = entry.draftValid ? entry.draft : entry.rendered;
+        want = entry.doc.draftValid ? entry.doc.draft : entry.doc.rendered;
       } else if (splitEditing) {
-        want = entry.rendered;
+        want = entry.doc.rendered;
       }
-      if (want !== entry.rendered) {
+      if (want !== entry.doc.rendered) {
         try {
           entry.viewer.update({ source: want });
-          entry.rendered = want;
+          entry.doc.showing(want);
         } catch {
           /* keep the last good render; parse errors surface in the code view */
         }
@@ -159,12 +150,12 @@ export class SflBlock extends MarkdownRenderChild {
         codeView.refresh();
       }
       toolbar.sync(entry.showCode, diagramVisible);
-      toolbar.setDirty(entry.draft !== entry.source);
+      toolbar.setDirty(entry.doc.isDirty());
       paintInfo();
     }
 
     const codeView = buildCodeView(container, entry, {
-      save: editable ? (text) => writeBlockSource(this.app, this.ctx, container, entry.source, text) : null,
+      save: editable ? (text) => writeBlockSource(this.app, this.ctx, container, entry.doc.source, text) : null,
       reconcile,
       register: (cleanup) => this.register(cleanup),
     });
@@ -201,13 +192,13 @@ export class SflBlock extends MarkdownRenderChild {
         entry.viewer.fit();
       },
       onExpand: () => {
-        new SflPreviewModal(this.app, entry.rendered, `${key}:modal`, this.ctx.sourcePath, this.getSettings).open();
+        new SflPreviewModal(this.app, entry.doc.rendered, `${key}:modal`, this.ctx.sourcePath, this.getSettings).open();
       },
       onExport: (event) =>
         openExportMenu(event, {
           app: this.app,
           viewer: entry.viewer,
-          source: entry.rendered,
+          source: entry.doc.rendered,
           sourcePath: this.ctx.sourcePath,
           container,
           getSettings: this.getSettings,
@@ -232,7 +223,7 @@ export class SflBlock extends MarkdownRenderChild {
       if (!editable) {
         return 'Open this note in editing mode to change the diagram.';
       }
-      if (entry.draft !== entry.source && !entry.showCode) {
+      if (entry.doc.isDirty() && !entry.showCode) {
         return 'This block has unsaved edits in its Code view. Save or revert them first.';
       }
       return null;
@@ -246,24 +237,21 @@ export class SflBlock extends MarkdownRenderChild {
       if (parseError) {
         return `Couldn't apply that: ${parseError}`;
       }
-      if (entry.draft !== entry.source) {
-        entry.draft = next;
-        entry.draftValid = true;
+      if (entry.doc.isDirty()) {
+        entry.doc.edit(next);
       } else {
-        const result = writeBlockSource(this.app, this.ctx, container, entry.source, next);
+        const result = writeBlockSource(this.app, this.ctx, container, entry.doc.source, next);
         if (!result.ok) {
           return result.message;
         }
-        entry.source = result.source;
-        entry.draft = result.source;
-        entry.draftValid = true;
+        entry.doc.saved(result.source);
         next = result.source;
       }
       // Show the change right away instead of waiting for the note's
       // re-render (which then finds the viewer already up to date).
       if (!entry.showCode || !entry.previewHidden) {
         entry.viewer.update({ source: next, highlightChanges: flash });
-        entry.rendered = next;
+        entry.doc.showing(next);
       }
       reconcile();
       entry.viewer.select(selectIds);
@@ -285,7 +273,7 @@ export class SflBlock extends MarkdownRenderChild {
       key,
       noteName: this.ctx.sourcePath.split('/').pop()?.replace(/\.md$/, '') ?? this.ctx.sourcePath,
       viewer: entry.viewer,
-      text: () => entry.draft,
+      text: () => entry.doc.draft,
       blockedReason,
       apply: commit,
     };

@@ -57,7 +57,7 @@ export function bindGestures(entry: CacheEntry): Gestures {
   const fail = (message: string): void => {
     new Notice(message);
     // Drop the gesture's live preview and show the text as it is.
-    entry.viewer.update({ source: entry.rendered });
+    entry.viewer.update({ source: entry.doc.rendered });
   };
 
   const flush = (): void => {
@@ -70,7 +70,7 @@ export function bindGestures(entry: CacheEntry): Gestures {
       fail('Open this note in editing mode to change the diagram.');
       return;
     }
-    let next = entry.draft;
+    let next = entry.doc.draft;
     try {
       for (const patch of patches) {
         const result = patch(next);
