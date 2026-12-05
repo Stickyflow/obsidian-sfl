@@ -11,13 +11,21 @@ const CLOSE_FENCE = /^\s*(`{3,}|~{3,})\s*$/;
 export type SaveResult = { ok: true; source: string } | { ok: false; message: string };
 
 // The Editor for this note *if* it's open in editing mode. Reading-mode panes
-// report `'preview'` and are treated as no editor — Code view stays read-only.
-export function editableEditorForNote(app: App, sourcePath: string): Editor | null {
+// report `'preview'` and are treated as no editor, so Code view stays read-only.
+// `block` is the element of the block that asks: while a pane switches to
+// Reading mode its view can still report `'source'` as the reading view is
+// drawn, so a pane whose reading view holds the block does not count.
+export function editableEditorForNote(app: App, sourcePath: string, block?: HTMLElement): Editor | null {
+  const inReadingView = block !== undefined && block.closest('.markdown-reading-view') !== null;
   for (const leaf of app.workspace.getLeavesOfType('markdown')) {
     const view = leaf.view;
-    if (view instanceof MarkdownView && view.file?.path === sourcePath && view.getMode() === 'source') {
-      return view.editor;
+    if (!(view instanceof MarkdownView) || view.file?.path !== sourcePath || view.getMode() !== 'source') {
+      continue;
     }
+    if (inReadingView && block !== undefined && view.containerEl.contains(block)) {
+      continue;
+    }
+    return view.editor;
   }
   return null;
 }

@@ -109,7 +109,7 @@ export class SflBlock extends MarkdownRenderChild {
   private mountInteractive(container: HTMLElement, entry: CacheEntry, key: string): void {
     container.addClass('sfl-preview--interactive');
 
-    const editable = editableEditorForNote(this.app, this.ctx.sourcePath) !== null;
+    const editable = editableEditorForNote(this.app, this.ctx.sourcePath, container) !== null;
 
     const header = container.createDiv('sfl-header');
     const info = header.createDiv('sfl-header-info');
