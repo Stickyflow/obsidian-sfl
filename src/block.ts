@@ -12,6 +12,7 @@ import { bindGestures } from './gestures';
 import { type ActiveBlock, adoptActiveBlock, notifyActiveBlock, setActiveBlock } from './palette/activeBlock';
 import { SflPreviewModal } from './previewModal';
 import { errorMessage, isExportContext, renderError, renderStatic } from './render';
+import type { SettingsReader } from './settings';
 import { buildToolbar, DIAGRAM_HINT, selectionSummary } from './toolbar';
 import { editableEditorForNote, writeBlockSource } from './writeBack';
 
@@ -24,6 +25,7 @@ export class SflBlock extends MarkdownRenderChild {
     private readonly ctx: MarkdownPostProcessorContext,
     private readonly app: App,
     private readonly openPalette: () => void,
+    private readonly getSettings: SettingsReader,
   ) {
     super(containerEl);
   }
@@ -81,6 +83,7 @@ export class SflBlock extends MarkdownRenderChild {
     }
 
     viewer.on('ready', () => viewer.fit());
+    const settings = this.getSettings();
     const entry: CacheEntry = {
       viewer,
       rootEl,
@@ -90,10 +93,10 @@ export class SflBlock extends MarkdownRenderChild {
       unbindKeyboard: () => {},
       unbindResize: () => {},
       cameraTouched: false,
-      showCode: false,
-      // Default the editing split to textarea-only — you open Code to write
-      // SFL; reveal the render with "Show preview" when you want to check it.
-      previewHidden: true,
+      showCode: settings.startInCode,
+      // The editing split is textarea-only unless the settings say otherwise:
+      // you open Code to write SFL, and reveal the render with "Show preview".
+      previewHidden: !settings.previewWithCode,
       source: this.source,
       draft: this.source,
       draftValid: true,

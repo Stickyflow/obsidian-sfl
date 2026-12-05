@@ -31,15 +31,46 @@
 //   palette/paletteView.ts the SFL palette side panel (extend a diagram)
 //   palette/edits.ts      the palette's SFL text transforms
 //   palette/activeBlock.ts which block the palette is working on
+//   settings.ts          the settings, their defaults and the settings tab
 import { Platform, Plugin, type WorkspaceLeaf } from 'obsidian';
 import { SflBlock } from './block';
 import { destroyEntry, viewerCache } from './cache';
 import { PALETTE_VIEW_TYPE, SflPaletteView } from './palette/paletteView';
+import {
+  applySettings,
+  clearAppliedSettings,
+  DEFAULT_SETTINGS,
+  readSettings,
+  type SflSettings,
+  SflSettingTab,
+} from './settings';
 
 export default class ObsidianSflPlugin extends Plugin {
-  onload(): void {
+  settings: SflSettings = { ...DEFAULT_SETTINGS };
+
+  // No async/await here: the build targets es2018 without tslib helpers.
+  onload(): Promise<void> {
+    return this.loadData().then((stored) => {
+      this.settings = readSettings(stored);
+      this.start();
+    });
+  }
+
+  private start(): void {
+    applySettings(this.settings);
+    this.addSettingTab(new SflSettingTab(this.app, this));
+
     this.registerMarkdownCodeBlockProcessor('sfl', (source, el, ctx) => {
-      ctx.addChild(new SflBlock(el, source, ctx, this.app, () => this.openPalette()));
+      ctx.addChild(
+        new SflBlock(
+          el,
+          source,
+          ctx,
+          this.app,
+          () => this.openPalette(),
+          () => this.settings,
+        ),
+      );
     });
 
     // The palette only drives interactive (desktop) blocks.
@@ -73,7 +104,12 @@ export default class ObsidianSflPlugin extends Plugin {
     void leaf?.setViewState({ type: PALETTE_VIEW_TYPE, active: true }).then(() => reveal(leaf));
   }
 
+  saveSettings(): Promise<void> {
+    return this.saveData(this.settings);
+  }
+
   onunload(): void {
+    clearAppliedSettings();
     // Snapshot — destroyEntry() deletes from viewerCache as it goes.
     for (const [key, entry] of [...viewerCache]) {
       destroyEntry(key, entry);
