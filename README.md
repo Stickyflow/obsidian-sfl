@@ -458,10 +458,15 @@ the vault's plugin folder and run **Developer: Reload app without saving**
 
 1. Bump `version` in `manifest.json` and `package.json`, and add the new
    version with its `minAppVersion` to `versions.json`.
-2. Run `npm run build` and commit.
-3. Create a GitHub release whose tag equals the version exactly, with no
-   `v` prefix, and attach `main.js`, `manifest.json` and `styles.css`:
-   `gh release create 1.0.0 main.js manifest.json styles.css`.
+2. Write the release notes in `.github/release-notes/<version>.md`: what is
+   new for a user, a GIF or screenshot where it helps, and anything to know
+   before updating. Without that file the notes are generated from the merged
+   pull requests.
+3. Run `npm run build` and commit.
+4. Tag the commit on `main` with the version exactly, no `v` prefix, and push
+   the tag: `git tag 1.0.0 && git push origin 1.0.0`. The release workflow
+   builds the plugin and publishes `main.js`, `manifest.json` and `styles.css`
+   as the GitHub release, which is what Obsidian installs from.
 
 ## 🙌 Contributing
 
