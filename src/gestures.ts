@@ -20,7 +20,7 @@ import {
 } from 'stickyflow/interaction';
 import type { OwnerRef } from 'stickyflow/viewer';
 import type { CacheEntry } from './cache';
-import { addConnectedShape, bareId, connectAt, type Direction, type EditResult, qualify, shapeTypeOf } from './palette/edits';
+import { addConnectedShape, bareId, connectAt, type Direction, type EditResult, qualify, shapeTypeOf } from './sfl/edits';
 import { errorMessage } from './render';
 
 // stickyflow's patchers look owners up by their id as written in the source.

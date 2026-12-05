@@ -24,7 +24,7 @@ import {
   setShape,
   shapeTypeOf,
   thumbnailSource,
-} from './edits';
+} from '../sfl/edits';
 
 export const PALETTE_VIEW_TYPE = 'sfl-palette';
 

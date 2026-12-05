@@ -31,7 +31,8 @@
 //   codeView/highlight.ts SFL syntax highlighting
 //   codeView/ownerLines.ts canvas click to source-lines reveal
 //   palette/paletteView.ts the SFL palette side panel (extend a diagram)
-//   palette/edits.ts      the palette's SFL text transforms
+//   sfl/edits.ts         the SFL text transforms (shape and link edits)
+//   sfl/ownerLines.ts    owner id to source-lines range (pure text, no DOM)
 //   palette/activeBlock.ts which block the palette is working on
 //   settings.ts          the settings, their defaults and the settings tab
 //   insert.ts            the "Insert SFL diagram" command and its text planning
