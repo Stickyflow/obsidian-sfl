@@ -17,6 +17,8 @@ export interface SflSettings {
   exportTransparent: boolean;
   /** A shape named after a note opens that note on Alt+click, and the header shows a button for it. */
   noteLinks: boolean;
+  /** Run diagrams with data, components or handlers live in the note (see live.ts). */
+  liveDocuments: boolean;
 }
 
 export const DEFAULT_SETTINGS: SflSettings = {
@@ -26,6 +28,7 @@ export const DEFAULT_SETTINGS: SflSettings = {
   exportScale: 2,
   exportTransparent: false,
   noteLinks: true,
+  liveDocuments: true,
 };
 
 export const BLOCK_HEIGHT = { min: 220, max: 1200, step: 20 };
@@ -53,6 +56,7 @@ export function readSettings(stored: unknown): SflSettings {
     exportScale: scale >= 1 && scale <= 3 ? scale : DEFAULT_SETTINGS.exportScale,
     exportTransparent: merged.exportTransparent === true,
     noteLinks: merged.noteLinks !== false,
+    liveDocuments: merged.liveDocuments !== false,
   };
 }
 
@@ -133,6 +137,16 @@ export class SflSettingTab extends PluginSettingTab {
       .addToggle((toggle) =>
         toggle.setValue(settings.noteLinks).onChange((value) => {
           settings.noteLinks = value;
+          save();
+        }),
+      );
+
+    new Setting(containerEl)
+      .setName('Run live diagrams')
+      .setDesc('Let diagrams with data, switches, sliders or buttons react in the note. Off, they are drawn as still pictures.')
+      .addToggle((toggle) =>
+        toggle.setValue(settings.liveDocuments).onChange((value) => {
+          settings.liveDocuments = value;
           save();
         }),
       );

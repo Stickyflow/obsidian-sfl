@@ -12,11 +12,12 @@ import { DraftState } from './draft';
 import { openExportMenu } from './export';
 import { bindGestures } from './gestures';
 import { bindNoteLinks } from './noteLinks';
+import { attachLive, showSource } from './live';
 import { type ActiveBlock, adoptActiveBlock, notifyActiveBlock, setActiveBlock } from './palette/activeBlock';
 import { SflPreviewModal } from './previewModal';
 import { errorMessage, isExportContext, renderStatic } from './render';
 import type { SettingsReader } from './settings';
-import { buildToolbar, DIAGRAM_HINT, selectionSummary } from './toolbar';
+import { buildToolbar, DIAGRAM_HINT, makeIconButton, paintButton, selectionSummary } from './toolbar';
 import { bindViewerCamera, mountViewer } from './viewerMount';
 import { editableEditorForNote, writeBlockSource } from './writeBack';
 
@@ -42,7 +43,7 @@ export class SflBlock extends MarkdownRenderChild {
     container.addClass('sfl-preview');
 
     if (Platform.isMobile || isExportContext(container)) {
-      renderStatic(container, this.source);
+      renderStatic(container, this.source, this.getSettings().liveDocuments);
       return;
     }
 
@@ -101,6 +102,8 @@ export class SflBlock extends MarkdownRenderChild {
       refocusAfterSave: false,
       editing: null,
       commit: null,
+      live: attachLive(viewer, this.source, { isOn: () => this.getSettings().liveDocuments }),
+      liveRun: true,
     };
     const unbinds = bindViewerCamera(rootEl, entry);
     entry.unbindNav = unbinds.unbindNav;
@@ -154,7 +157,7 @@ export class SflBlock extends MarkdownRenderChild {
       }
       if (want !== entry.doc.rendered) {
         try {
-          entry.viewer.update({ source: want });
+          showSource(entry, { source: want });
           entry.doc.showing(want);
         } catch {
           /* keep the last good render; parse errors surface in the code view */
@@ -171,6 +174,9 @@ export class SflBlock extends MarkdownRenderChild {
       }
       toolbar.sync(entry.showCode, diagramVisible);
       toolbar.setDirty(entry.doc.isDirty());
+      // Editing gestures and a live diagram's components share the pointer; the Run/Edit button picks one (see live.ts).
+      entry.live?.setEnabled(!editable || entry.liveRun);
+      runButton.hidden = !(editable && entry.live?.isLive() === true);
       paintInfo();
     }
 
@@ -235,6 +241,23 @@ export class SflBlock extends MarkdownRenderChild {
         : null,
     });
     header.append(toolbar.bar);
+    // Shown in editing mode for a live diagram only (see reconcile). It names the mode it is in.
+    const paintRun = (): void => {
+      paintButton(
+        runButton,
+        entry.liveRun ? 'play' : 'pencil',
+        entry.liveRun ? 'Run' : 'Edit',
+        entry.liveRun
+          ? 'Components respond to clicks. Click to drag and edit the shapes instead'
+          : 'Drag and edit the shapes. Click to let the components respond instead',
+      );
+    };
+    const runButton = makeIconButton(toolbar.bar, 'play', 'Run', 'Run', () => {
+      entry.liveRun = !entry.liveRun;
+      paintRun();
+      reconcile();
+    });
+    paintRun();
 
     // Edits from the palette or a canvas gesture land through the committer
     // (see commit.ts): into the note, or into the Code view draft.

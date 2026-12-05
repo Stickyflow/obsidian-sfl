@@ -6,13 +6,14 @@
 // entry and the two injected functions, so it needs neither Obsidian's App nor
 // the post-processor context. The note write itself stays in writeBack.ts.
 import type { CacheEntry } from './cache';
+import { showSource } from './live';
 import { renderError } from './render';
 import type { SaveResult } from './writeBack';
 
 export interface CommitterOptions {
   /** The block's cache entry; its document, viewer and view flags are read at
    *  call time, so a later mount of the same block sees current state. */
-  entry: Pick<CacheEntry, 'doc' | 'viewer' | 'showCode' | 'previewHidden'>;
+  entry: Pick<CacheEntry, 'doc' | 'viewer' | 'live' | 'showCode' | 'previewHidden'>;
   /** Whether the note is open in editing mode. Reading mode blocks every edit. */
   editable: boolean;
   /** Writes `next` into the note in place of `source` (see writeBlockSource). */
@@ -64,7 +65,7 @@ export function createCommitter(options: CommitterOptions): Committer {
     // Show the change right away instead of waiting for the note's
     // re-render (which then finds the viewer already up to date).
     if (!entry.showCode || !entry.previewHidden) {
-      entry.viewer.update({ source: next, highlightChanges: flash });
+      showSource(entry, { source: next, highlightChanges: flash });
       entry.doc.showing(next);
     }
     reconcile();

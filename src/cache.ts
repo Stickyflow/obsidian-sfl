@@ -1,5 +1,6 @@
 import type { Viewer } from 'stickyflow/viewer';
 import type { DraftState } from './draft';
+import type { LiveDocument } from './live';
 import { clearActiveBlock } from './palette/activeBlock';
 
 // --- viewer instance cache --------------------------------------------------
@@ -55,6 +56,10 @@ export interface CacheEntry {
   refocusAfterSave: boolean;
   /** Canvas gesture editing (see gestures.ts); bound only in an editable note. */
   editing: Gestures | null;
+  /** The binding runtime of a live diagram (see live.ts); null when the setting is off. */
+  live: LiveDocument | null;
+  /** In an editable note: whether a live diagram's components take presses (Run) or the canvas gestures do (Edit). */
+  liveRun: boolean;
   /** Commits a gesture's new text through the current mount; null when the
    *  note isn't editable. Returns an error message, or null on success. */
   commit: ((next: string, selectIds: string[]) => string | null) | null;
@@ -90,6 +95,7 @@ export function destroyEntry(key: string, entry: CacheEntry): void {
   entry.unbindResize();
   entry.unbindLinks();
   entry.editing?.destroy();
+  entry.live?.destroy();
   entry.viewer.destroy();
   entry.rootEl.remove();
   viewerCache.delete(key);

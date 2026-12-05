@@ -1,4 +1,5 @@
 import { render } from 'stickyflow';
+import { liveStillSvg } from './live';
 
 export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -25,13 +26,16 @@ export function isExportContext(el: HTMLElement): boolean {
   );
 }
 
-export function renderStatic(container: HTMLElement, source: string): void {
+// `live` lets a live diagram's still start from its neutral data (see live.ts),
+// so its bound text and values show as they do in the viewer.
+export function renderStatic(container: HTMLElement, source: string, live: boolean): void {
   container.addClass('sfl-preview--static');
   try {
     // Parsed as SVG and appended as a node rather than set via innerHTML.
     // render() XML-escapes all user-supplied text/ids anyway (see
     // stickyflow.js/README.md, "Security").
-    const doc = new DOMParser().parseFromString(render(source).svg, 'image/svg+xml');
+    const svg = (live ? liveStillSvg(source) : null) ?? render(source).svg;
+    const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
     container.empty();
     container.appendChild(doc.documentElement);
   } catch (error) {
