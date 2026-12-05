@@ -5,6 +5,7 @@
 // mutation only because every result goes through renderError() before it's
 // written anywhere: a scan that goes wrong yields an error, never a bad note.
 import { sflToCanvasState } from 'stickyflow';
+import { OWNER_KIND_PATTERN } from './ownerKinds';
 import { ownerLineRange, stripStringsAndComments } from './ownerLines';
 
 export type Direction = 'right' | 'below' | 'left' | 'above';
@@ -12,7 +13,7 @@ export type Side = 'top' | 'right' | 'bottom' | 'left';
 export type LinkMode = 'arrow' | 'dashed' | 'none';
 export type EditResult = { ok: true; text: string; newId: string } | { ok: false; message: string };
 
-const HEADER = /^(\s*)(Entity|Shape|Container|Group|Path|Chart|Link)\s+([A-Za-z_]\w*)\s*(?::\s*([^{]*?))?\s*\{/;
+const HEADER = new RegExp(`^(\\s*)(${OWNER_KIND_PATTERN})\\s+([A-Za-z_]\\w*)\\s*(?::\\s*([^{]*?))?\\s*\\{`);
 // A place and a size sit in `layout { ... }`, one entry per line or several on
 // one line after `{` or `;`. The line's start or that mark is the prefix kept
 // when the place is rewritten.
