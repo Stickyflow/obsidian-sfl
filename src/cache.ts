@@ -1,6 +1,5 @@
 import type { Viewer } from 'stickyflow/viewer';
 import type { DraftState } from './draft';
-import type { Gestures } from './gestures';
 import { clearActiveBlock } from './palette/activeBlock';
 
 // --- viewer instance cache --------------------------------------------------
@@ -15,6 +14,14 @@ import { clearActiveBlock } from './palette/activeBlock';
 // re-adopts the existing node (reconciling what it shows) instead of
 // remounting. Refcounted, with a short deferred destroy, so the "tear down then
 // immediately rebuild the same block" churn neither leaks nor thrashes.
+/** The handle a bound canvas-gesture editing session exposes (see gestures.ts). */
+export interface Gestures {
+  /** Moves the selected shapes by (dx, dy). false when nothing movable is
+   *  selected, so the caller can use the key for something else. */
+  nudge(dx: number, dy: number): boolean;
+  destroy(): void;
+}
+
 export interface CacheEntry {
   viewer: Viewer;
   rootEl: HTMLElement;
