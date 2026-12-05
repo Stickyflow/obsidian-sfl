@@ -1,8 +1,8 @@
 {
   "id": "stickyflow",
   "name": "Stickyflow",
-  "version": "1.5.0",
-  "minAppVersion": "1.4.0",
+  "version": "1.6.0",
+  "minAppVersion": "1.5.7",
   "description": "Render SFL diagram code blocks as interactive diagrams you can pan, zoom and edit in place.",
   "author": "StickyFlow",
   "authorUrl": "https://github.com/Stickyflow",
