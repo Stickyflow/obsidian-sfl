@@ -6,13 +6,14 @@ import { type App, type MarkdownPostProcessorContext, MarkdownRenderChild, Platf
 import type { Viewer } from 'stickyflow/viewer';
 import { type CacheEntry, cacheKey, DESTROY_GRACE_MS, destroyEntry, viewerCache } from './cache';
 import { zoomBy } from './camera';
+import { createCommitter } from './commit';
 import { buildCodeView } from './codeView/codeView';
 import { DraftState } from './draft';
 import { openExportMenu } from './export';
 import { bindGestures } from './gestures';
 import { type ActiveBlock, adoptActiveBlock, notifyActiveBlock, setActiveBlock } from './palette/activeBlock';
 import { SflPreviewModal } from './previewModal';
-import { errorMessage, isExportContext, renderError, renderStatic } from './render';
+import { errorMessage, isExportContext, renderStatic } from './render';
 import type { SettingsReader } from './settings';
 import { buildToolbar, DIAGRAM_HINT, selectionSummary } from './toolbar';
 import { bindViewerCamera, mountViewer } from './viewerMount';
@@ -216,47 +217,15 @@ export class SflBlock extends MarkdownRenderChild {
     });
     header.append(toolbar.bar);
 
-    // Commits an edit from the palette or a canvas gesture. Edits land where
-    // Save would put them: straight into the note when there's no pending
-    // draft, into the Code view draft when there is one.
-    const blockedReason = (): string | null => {
-      if (!editable) {
-        return 'Open this note in editing mode to change the diagram.';
-      }
-      if (entry.doc.isDirty() && !entry.showCode) {
-        return 'This block has unsaved edits in its Code view. Save or revert them first.';
-      }
-      return null;
-    };
-    const commit = (next: string, selectIds: string[], flash: boolean): string | null => {
-      const blocked = blockedReason();
-      if (blocked) {
-        return blocked;
-      }
-      const parseError = renderError(next);
-      if (parseError) {
-        return `Couldn't apply that: ${parseError}`;
-      }
-      if (entry.doc.isDirty()) {
-        entry.doc.edit(next);
-      } else {
-        const result = writeBlockSource(this.app, this.ctx, container, entry.doc.source, next);
-        if (!result.ok) {
-          return result.message;
-        }
-        entry.doc.saved(result.source);
-        next = result.source;
-      }
-      // Show the change right away instead of waiting for the note's
-      // re-render (which then finds the viewer already up to date).
-      if (!entry.showCode || !entry.previewHidden) {
-        entry.viewer.update({ source: next, highlightChanges: flash });
-        entry.doc.showing(next);
-      }
-      reconcile();
-      entry.viewer.select(selectIds);
-      return null;
-    };
+    // Edits from the palette or a canvas gesture land through the committer
+    // (see commit.ts): into the note, or into the Code view draft.
+    const committer = createCommitter({
+      entry,
+      editable,
+      write: (source, next) => writeBlockSource(this.app, this.ctx, container, source, next),
+      reconcile,
+    });
+    const { blockedReason, commit } = committer;
 
     // Canvas gestures: one binding per viewer, kept on the cache entry across
     // re-renders; each mount supplies the commit they report to.

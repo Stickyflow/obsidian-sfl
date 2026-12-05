@@ -21,6 +21,7 @@
 //   cache.ts             viewer instance cache that survives re-renders
 //   draft.ts             the block's text state: source, draft, validity, rendered
 //   camera.ts            pan/zoom bridges and keyboard camera on the viewer
+//   commit.ts            how an edit lands: into the note, or into the Code view draft
 //   gestures.ts          canvas gesture editing (move, resize, relink, ...)
 //   toolbar.ts           header buttons, hint and selection summary
 //   previewModal.ts      the "Expand" bigger-preview modal
