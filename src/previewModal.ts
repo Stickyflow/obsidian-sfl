@@ -1,11 +1,11 @@
 import { type App, Modal } from 'obsidian';
-import { createViewer, type Viewer } from 'stickyflow/viewer';
-import { vaultAssetResolver } from './assets';
-import { bindCanvasNav, bindKeyboardCamera, type CameraState, zoomBy } from './camera';
+import type { Viewer } from 'stickyflow/viewer';
+import { type CameraState, zoomBy } from './camera';
 import { openExportMenu } from './export';
 import { errorMessage } from './render';
 import type { SettingsReader } from './settings';
 import { DIAGRAM_HINT, makeIconButton, selectionSummary } from './toolbar';
+import { bindViewerCamera, type CameraUnbinds, mountViewer } from './viewerMount';
 
 // --- bigger preview modal -----------------------------------------------------
 // The header's "Expand" button pops the diagram open in a near-fullscreen
@@ -42,19 +42,16 @@ export class SflPreviewModal extends Modal {
 
     let viewer: Viewer;
     try {
-      viewer = createViewer({
-        container: rootEl,
+      viewer = mountViewer(rootEl, {
         source: this.source,
-        interactive: true,
-        selectable: true,
         diagramId: this.diagramId,
-        resolveAsset: vaultAssetResolver(this.app, this.sourcePath),
+        app: this.app,
+        sourcePath: this.sourcePath,
       });
     } catch (error) {
       rootEl.createEl('pre', { cls: 'sfl-preview-error', text: `SFL parse error: ${errorMessage(error)}` });
       return;
     }
-    viewer.on('ready', () => viewer.fit());
 
     const camera: CameraState = { viewer, cameraTouched: false };
     makeIconButton(toolbar, 'zoom-out', '', 'Zoom out', () => {
@@ -91,23 +88,14 @@ export class SflPreviewModal extends Modal {
       info.setText(DIAGRAM_HINT);
     };
 
-    const unbindNav = bindCanvasNav(viewer, () => {
-      camera.cameraTouched = true;
-    });
-    const unbindKeyboard = bindKeyboardCamera(rootEl, camera);
-    const resizeObserver = new ResizeObserver(() => {
-      if (!camera.cameraTouched) {
-        viewer.fit();
-      }
-    });
-    resizeObserver.observe(rootEl);
+    const unbinds: CameraUnbinds = bindViewerCamera(rootEl, camera);
     const unsubscribeSelection = viewer.on('selectionChange', paintInfo);
 
     this.cleanup = () => {
       unsubscribeSelection();
-      unbindNav();
-      unbindKeyboard();
-      resizeObserver.disconnect();
+      unbinds.unbindNav();
+      unbinds.unbindKeyboard();
+      unbinds.unbindResize();
       viewer.destroy();
     };
 
