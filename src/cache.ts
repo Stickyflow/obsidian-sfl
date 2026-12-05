@@ -1,4 +1,5 @@
 import type { Viewer } from 'stickyflow/viewer';
+import type { DraftState } from './draft';
 import type { Gestures } from './gestures';
 import { clearActiveBlock } from './palette/activeBlock';
 
@@ -33,16 +34,10 @@ export interface CacheEntry {
   /** In the editing split, whether the live-preview pane is collapsed so the
    *  textarea gets the whole box. */
   previewHidden: boolean;
-  /** The SFL text in the note (what a Save writes, what Revert restores to). */
-  source: string;
-  /** The Code view's working copy. Diverges from `source` while editing; kept
-   *  here so an in-progress edit and its preview survive re-render churn. */
-  draft: string;
-  /** Whether `draft` currently parses — gates Save and the live preview. */
-  draftValid: boolean;
-  /** The source string the viewer is currently rendering (`source`, or `draft`
-   *  while the live preview is on). Avoids redundant `viewer.update()`s. */
-  rendered: string;
+  /** The block's text: the note's source, the Code view draft, and what the
+   *  viewer shows. Kept here so an in-progress edit survives re-render churn.
+   *  Changed only through its methods (see draft.ts). */
+  doc: DraftState;
   /** Debounce handle for pushing `draft` into the viewer as you type. */
   liveTimer: number | null;
   /** Last textarea caret + scroll, restored after a re-render swaps the node. */

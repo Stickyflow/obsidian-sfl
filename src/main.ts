@@ -19,6 +19,7 @@
 //   main.ts              plugin entry: registers the ```sfl processor
 //   block.ts             SflBlock, the per-fence render child (wires it all up)
 //   cache.ts             viewer instance cache that survives re-renders
+//   draft.ts             the block's text state: source, draft, validity, rendered
 //   camera.ts            pan/zoom bridges and keyboard camera on the viewer
 //   gestures.ts          canvas gesture editing (move, resize, relink, ...)
 //   toolbar.ts           header buttons, hint and selection summary

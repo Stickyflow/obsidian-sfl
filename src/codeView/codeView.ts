@@ -44,7 +44,7 @@ export function buildCodeView(container: HTMLElement, entry: CacheEntry, host: C
       setMode: (showCode) => {
         el.hidden = !showCode;
       },
-      refresh: () => highlightSfl(code, entry.source),
+      refresh: () => highlightSfl(code, entry.doc.source),
     };
   }
 
@@ -80,7 +80,7 @@ export function buildCodeView(container: HTMLElement, entry: CacheEntry, host: C
   // textarea. On real clicks only (not programmatic re-selection during a live
   // re-render), and the canvas keeps focus so it stays a peek, not a jump.
   const revealFromCanvas = (owner: { id: string }): void =>
-    revealOwnerInTextarea(textarea, entry.draft, owner.id);
+    revealOwnerInTextarea(textarea, entry.doc.draft, owner.id);
   register(entry.viewer.on('canvasObjectClick', (event) => revealFromCanvas(event.owner)));
   register(entry.viewer.on('linkClick', (event) => revealFromCanvas(event.owner)));
 
@@ -107,8 +107,8 @@ export function buildCodeView(container: HTMLElement, entry: CacheEntry, host: C
     errorBar.hidden = !text;
   };
   const paintButtons = (): void => {
-    const dirty = entry.draft !== entry.source;
-    saveBtn.disabled = !dirty || !entry.draftValid;
+    const dirty = entry.doc.isDirty();
+    saveBtn.disabled = !dirty || !entry.doc.draftValid;
     revertBtn.disabled = !dirty;
   };
   const rememberCaret = (): void => {
@@ -132,8 +132,8 @@ export function buildCodeView(container: HTMLElement, entry: CacheEntry, host: C
 
   const runLivePreview = (): void => {
     entry.liveTimer = null;
-    const error = renderError(entry.draft);
-    entry.draftValid = error === null;
+    const error = renderError(entry.doc.draft);
+    entry.doc.checkDraft(error);
     setError(error);
     paintButtons();
     reconcile();
@@ -150,7 +150,7 @@ export function buildCodeView(container: HTMLElement, entry: CacheEntry, host: C
     // Only arm the post-write refocus when there's an actual change to write —
     // a no-op save triggers no re-render, so the flag would otherwise linger
     // and steal focus on some later unrelated re-render.
-    const willWrite = textarea.value.replace(/\s+$/, '') !== entry.source.replace(/\s+$/, '');
+    const willWrite = textarea.value.replace(/\s+$/, '') !== entry.doc.source.replace(/\s+$/, '');
     entry.refocusAfterSave = willWrite && document.activeElement === textarea;
     rememberCaret();
     const result = writeBack(textarea.value);
@@ -159,9 +159,7 @@ export function buildCodeView(container: HTMLElement, entry: CacheEntry, host: C
       setError(result.message);
       return;
     }
-    entry.source = result.source;
-    entry.draft = result.source;
-    entry.draftValid = true;
+    entry.doc.saved(result.source);
     textarea.value = result.source;
     paintHighlight();
     setError(null);
@@ -170,14 +168,14 @@ export function buildCodeView(container: HTMLElement, entry: CacheEntry, host: C
     reconcile();
   };
 
-  textarea.value = entry.draft;
+  textarea.value = entry.doc.draft;
   paintHighlight();
   restoreCaret(); // re-mount mid-edit: put the caret back where it was
   for (const type of ['keyup', 'mouseup', 'scroll']) {
     textarea.addEventListener(type, rememberCaret);
   }
   textarea.addEventListener('input', () => {
-    entry.draft = textarea.value;
+    entry.doc.typeDraft(textarea.value);
     entry.refocusAfterSave = false;
     paintHighlight();
     rememberCaret();
@@ -197,10 +195,9 @@ export function buildCodeView(container: HTMLElement, entry: CacheEntry, host: C
   saveBtn.addEventListener('click', save);
   revertBtn.addEventListener('click', () => {
     cancelLivePreview();
-    entry.draft = entry.source;
-    entry.draftValid = true;
+    entry.doc.revert();
     entry.caret = null;
-    textarea.value = entry.source;
+    textarea.value = entry.doc.source;
     paintHighlight();
     setStatus('');
     setError(null);
@@ -210,8 +207,8 @@ export function buildCodeView(container: HTMLElement, entry: CacheEntry, host: C
 
   // (Re)mount: re-validate the current draft so the split preview, the Save
   // button and any error are right even after re-render churn.
-  entry.draftValid = renderError(entry.draft) === null;
-  setError(entry.draftValid || entry.draft === entry.source ? null : renderError(entry.draft));
+  entry.doc.checkDraft(renderError(entry.doc.draft));
+  setError(entry.doc.draftValid || !entry.doc.isDirty() ? null : renderError(entry.doc.draft));
   paintButtons();
   if (entry.refocusAfterSave) {
     entry.refocusAfterSave = false;
@@ -229,8 +226,8 @@ export function buildCodeView(container: HTMLElement, entry: CacheEntry, host: C
       el.toggleClass('is-full', splitEditing && previewHidden);
     },
     refresh: () => {
-      if (textarea.value !== entry.draft) {
-        textarea.value = entry.draft;
+      if (textarea.value !== entry.doc.draft) {
+        textarea.value = entry.doc.draft;
         paintHighlight();
         restoreCaret();
       }
