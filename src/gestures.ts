@@ -19,7 +19,7 @@ import {
   removeLink,
 } from 'stickyflow/interaction';
 import type { OwnerRef } from 'stickyflow/viewer';
-import type { CacheEntry } from './cache';
+import type { CacheEntry, Gestures } from './cache';
 import { addConnectedShape, bareId, connectAt, type Direction, type EditResult, qualify, shapeTypeOf } from './sfl/edits';
 import { errorMessage } from './render';
 
@@ -38,13 +38,6 @@ const BUBBLE_DIRECTION: Record<string, Direction> = {
 // A patch either rewrites the text or, for the palette-style inserts, also
 // names the owner to select afterwards.
 type Patch = (text: string) => string | EditResult;
-
-export interface Gestures {
-  /** Moves the selected shapes by (dx, dy). false when nothing movable is
-   *  selected, so the caller can use the key for something else. */
-  nudge(dx: number, dy: number): boolean;
-  destroy(): void;
-}
 
 export function bindGestures(entry: CacheEntry): Gestures {
   const editing = bindEditing(entry.viewer);
