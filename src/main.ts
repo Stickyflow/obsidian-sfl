@@ -32,9 +32,11 @@
 //   palette/edits.ts      the palette's SFL text transforms
 //   palette/activeBlock.ts which block the palette is working on
 //   settings.ts          the settings, their defaults and the settings tab
+//   insert.ts            the "Insert SFL diagram" command and its text planning
 import { Platform, Plugin, type WorkspaceLeaf } from 'obsidian';
 import { SflBlock } from './block';
 import { destroyEntry, viewerCache } from './cache';
+import { insertDiagram } from './insert';
 import { PALETTE_VIEW_TYPE, SflPaletteView } from './palette/paletteView';
 import {
   applySettings,
@@ -72,6 +74,22 @@ export default class ObsidianSflPlugin extends Plugin {
         ),
       );
     });
+
+    this.addCommand({
+      id: 'insert-diagram',
+      name: 'Insert SFL diagram',
+      editorCallback: (editor) => insertDiagram(editor),
+    });
+    this.registerEvent(
+      this.app.workspace.on('editor-menu', (menu, editor) =>
+        menu.addItem((item) =>
+          item
+            .setTitle('Insert SFL diagram')
+            .setIcon('shapes')
+            .onClick(() => insertDiagram(editor)),
+        ),
+      ),
+    );
 
     // The palette only drives interactive (desktop) blocks.
     if (Platform.isMobile) {
