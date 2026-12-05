@@ -8,6 +8,7 @@ import { vaultAssetResolver } from './assets';
 import { type CacheEntry, cacheKey, DESTROY_GRACE_MS, destroyEntry, viewerCache } from './cache';
 import { bindCanvasNav, bindKeyboardCamera, zoomBy } from './camera';
 import { buildCodeView } from './codeView/codeView';
+import { openExportMenu } from './export';
 import { bindGestures } from './gestures';
 import { type ActiveBlock, adoptActiveBlock, notifyActiveBlock, setActiveBlock } from './palette/activeBlock';
 import { SflPreviewModal } from './previewModal';
@@ -210,8 +211,17 @@ export class SflBlock extends MarkdownRenderChild {
         entry.viewer.fit();
       },
       onExpand: () => {
-        new SflPreviewModal(this.app, entry.rendered, `${key}:modal`, this.ctx.sourcePath).open();
+        new SflPreviewModal(this.app, entry.rendered, `${key}:modal`, this.ctx.sourcePath, this.getSettings).open();
       },
+      onExport: (event) =>
+        openExportMenu(event, {
+          app: this.app,
+          viewer: entry.viewer,
+          source: entry.rendered,
+          sourcePath: this.ctx.sourcePath,
+          container,
+          getSettings: this.getSettings,
+        }),
       onToggleCode: () => {
         entry.showCode = !entry.showCode;
         reconcile();

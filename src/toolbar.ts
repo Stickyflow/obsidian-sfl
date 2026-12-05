@@ -19,13 +19,13 @@ export function makeIconButton(
   icon: IconName,
   label: string,
   title: string,
-  onClick: () => void,
+  onClick: (event: MouseEvent) => void,
 ): HTMLButtonElement {
   const button = parent.createEl('button');
   paintButton(button, icon, label, title);
   button.addEventListener('click', (event) => {
     event.preventDefault();
-    onClick();
+    onClick(event);
   });
   return button;
 }
@@ -36,6 +36,8 @@ interface ToolbarHandlers {
   onZoomIn: () => void;
   onFit: () => void;
   onExpand: () => void;
+  /** Opens the copy/save export menu; null hides the button. */
+  onExport: ((event: MouseEvent) => void) | null;
   onToggleCode: () => void;
   /** Opens the SFL palette on this block; null hides the button (read-only). */
   onPalette: (() => void) | null;
@@ -50,7 +52,7 @@ interface Toolbar {
   setDirty(dirty: boolean): void;
 }
 
-// Header toolbar: zoom-out  zoom-in  Fit  |  Expand  |  Palette  Code/Diagram.
+// Header toolbar: zoom-out  zoom-in  Fit  |  Expand  export  |  Palette  Code/Diagram.
 export function buildToolbar(handlers: ToolbarHandlers): Toolbar {
   const bar = createDiv('sfl-toolbar');
   const zoomOut = makeIconButton(bar, 'zoom-out', '', 'Zoom out', handlers.onZoomOut);
@@ -58,6 +60,9 @@ export function buildToolbar(handlers: ToolbarHandlers): Toolbar {
   const fit = makeIconButton(bar, 'maximize', 'Fit', 'Fit diagram to view', handlers.onFit);
   bar.createSpan('sfl-sep');
   makeIconButton(bar, 'expand', 'Expand', 'Open a bigger preview', handlers.onExpand);
+  const exportButton = handlers.onExport
+    ? makeIconButton(bar, 'download', '', 'Copy or save this diagram', handlers.onExport)
+    : null;
   bar.createSpan('sfl-sep');
   if (handlers.onPalette) {
     makeIconButton(bar, 'shapes', '', 'Open the SFL palette for this diagram', handlers.onPalette);
@@ -74,8 +79,10 @@ export function buildToolbar(handlers: ToolbarHandlers): Toolbar {
         codeShown ? 'Show the rendered diagram' : 'Show the SFL source for this block',
       );
       code.setAttr('aria-pressed', String(codeShown));
-      for (const button of [zoomOut, zoomIn, fit]) {
-        button.disabled = !zoomEnabled;
+      for (const button of [zoomOut, zoomIn, fit, exportButton]) {
+        if (button) {
+          button.disabled = !zoomEnabled;
+        }
       }
     },
     setDirty: (dirty) => code.toggleClass('is-dirty', dirty),

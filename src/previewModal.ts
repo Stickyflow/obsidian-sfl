@@ -2,7 +2,9 @@ import { type App, Modal } from 'obsidian';
 import { createViewer, type Viewer } from 'stickyflow/viewer';
 import { vaultAssetResolver } from './assets';
 import { bindCanvasNav, bindKeyboardCamera, type CameraState, zoomBy } from './camera';
+import { openExportMenu } from './export';
 import { errorMessage } from './render';
+import type { SettingsReader } from './settings';
 import { DIAGRAM_HINT, makeIconButton, selectionSummary } from './toolbar';
 
 // --- bigger preview modal -----------------------------------------------------
@@ -20,6 +22,7 @@ export class SflPreviewModal extends Modal {
     private readonly source: string,
     private readonly diagramId: string,
     private readonly sourcePath: string,
+    private readonly getSettings: SettingsReader,
   ) {
     super(app);
   }
@@ -66,6 +69,16 @@ export class SflPreviewModal extends Modal {
       camera.cameraTouched = false;
       viewer.fit();
     });
+    makeIconButton(toolbar, 'download', '', 'Copy or save this diagram', (event) =>
+      openExportMenu(event, {
+        app: this.app,
+        viewer,
+        source: this.source,
+        sourcePath: this.sourcePath,
+        container: this.contentEl,
+        getSettings: this.getSettings,
+      }),
+    );
 
     const paintInfo = (): void => {
       const summary = selectionSummary(viewer.getSelection());

@@ -23,6 +23,7 @@
 //   gestures.ts          canvas gesture editing (move, resize, relink, ...)
 //   toolbar.ts           header buttons, hint and selection summary
 //   previewModal.ts      the "Expand" bigger-preview modal
+//   export.ts            the export menu: copy or save the diagram as PNG/SVG
 //   render.ts            static SVG fallback and parse-error helpers
 //   writeBack.ts         Save: writing a draft into the note through the editor
 //   codeView/codeView.ts the Code view (read-only <pre> or editable textarea)
