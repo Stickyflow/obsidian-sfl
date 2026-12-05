@@ -5,7 +5,7 @@
 // mutation only because every result goes through renderError() before it's
 // written anywhere: a scan that goes wrong yields an error, never a bad note.
 import { sflToCanvasState } from 'stickyflow';
-import { ownerLineRange, stripStringsAndComments } from '../codeView/ownerLines';
+import { ownerLineRange, stripStringsAndComments } from './ownerLines';
 
 export type Direction = 'right' | 'below' | 'left' | 'above';
 export type Side = 'top' | 'right' | 'bottom' | 'left';
