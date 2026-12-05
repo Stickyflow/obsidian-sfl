@@ -171,6 +171,11 @@
   background: var(--interactive-hover);
 }
 
+/* A toolbar button that does not apply to this block (Run on a plain diagram). */
+.sfl-toolbar button[hidden] {
+  display: none;
+}
+
 .sfl-toolbar .sfl-sep {
   width: 1px;
   align-self: stretch;
