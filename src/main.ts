@@ -23,6 +23,7 @@
 //   gestures.ts          canvas gesture editing (move, resize, relink, ...)
 //   toolbar.ts           header buttons, hint and selection summary
 //   previewModal.ts      the "Expand" bigger-preview modal
+//   export.ts            the export menu: copy or save the diagram as PNG/SVG
 //   render.ts            static SVG fallback and parse-error helpers
 //   writeBack.ts         Save: writing a draft into the note through the editor
 //   codeView/codeView.ts the Code view (read-only <pre> or editable textarea)
@@ -31,16 +32,65 @@
 //   palette/paletteView.ts the SFL palette side panel (extend a diagram)
 //   palette/edits.ts      the palette's SFL text transforms
 //   palette/activeBlock.ts which block the palette is working on
+//   settings.ts          the settings, their defaults and the settings tab
+//   insert.ts            the "Insert SFL diagram" command and its text planning
 import { Platform, Plugin, type WorkspaceLeaf } from 'obsidian';
 import { SflBlock } from './block';
 import { destroyEntry, viewerCache } from './cache';
+import { insertDiagram } from './insert';
 import { PALETTE_VIEW_TYPE, SflPaletteView } from './palette/paletteView';
+import {
+  applySettings,
+  clearAppliedSettings,
+  DEFAULT_SETTINGS,
+  readSettings,
+  type SflSettings,
+  SflSettingTab,
+} from './settings';
 
 export default class ObsidianSflPlugin extends Plugin {
-  onload(): void {
-    this.registerMarkdownCodeBlockProcessor('sfl', (source, el, ctx) => {
-      ctx.addChild(new SflBlock(el, source, ctx, this.app, () => this.openPalette()));
+  settings: SflSettings = { ...DEFAULT_SETTINGS };
+
+  // No async/await here: the build targets es2018 without tslib helpers.
+  onload(): Promise<void> {
+    return this.loadData().then((stored) => {
+      this.settings = readSettings(stored);
+      this.start();
     });
+  }
+
+  private start(): void {
+    applySettings(this.settings);
+    this.addSettingTab(new SflSettingTab(this.app, this));
+
+    this.registerMarkdownCodeBlockProcessor('sfl', (source, el, ctx) => {
+      ctx.addChild(
+        new SflBlock(
+          el,
+          source,
+          ctx,
+          this.app,
+          () => this.openPalette(),
+          () => this.settings,
+        ),
+      );
+    });
+
+    this.addCommand({
+      id: 'insert-diagram',
+      name: 'Insert SFL diagram',
+      editorCallback: (editor) => insertDiagram(editor),
+    });
+    this.registerEvent(
+      this.app.workspace.on('editor-menu', (menu, editor) =>
+        menu.addItem((item) =>
+          item
+            .setTitle('Insert SFL diagram')
+            .setIcon('shapes')
+            .onClick(() => insertDiagram(editor)),
+        ),
+      ),
+    );
 
     // The palette only drives interactive (desktop) blocks.
     if (Platform.isMobile) {
@@ -73,7 +123,12 @@ export default class ObsidianSflPlugin extends Plugin {
     void leaf?.setViewState({ type: PALETTE_VIEW_TYPE, active: true }).then(() => reveal(leaf));
   }
 
+  saveSettings(): Promise<void> {
+    return this.saveData(this.settings);
+  }
+
   onunload(): void {
+    clearAppliedSettings();
     // Snapshot — destroyEntry() deletes from viewerCache as it goes.
     for (const [key, entry] of [...viewerCache]) {
       destroyEntry(key, entry);

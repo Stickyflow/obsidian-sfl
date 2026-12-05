@@ -23,6 +23,10 @@ your notes, using [`stickyflow.js`](https://github.com/Stickyflow/stickyflow.js)
 To learn more about Stickyflow and the SFL diagram language, visit
 [stickyflow.org](https://stickyflow.org/).
 
+<p align="center">
+  <img src="assets/demo.gif" alt="In an Obsidian note, the command palette runs Insert SFL diagram and a three-step starter diagram appears; a shape is renamed on the canvas; then in an architecture note a database shape is dragged under the service it belongs to" width="760">
+</p>
+
 ## Why Stickyflow?
 
 A diagram usually lives outside your notes: a separate whiteboard tab, a
@@ -157,6 +161,41 @@ canvas is view-only and shows just the selection outline.
 > is left for a host page to scroll); the plugin bridges plain-drag-to-pan on
 > top of it (`bindCanvasNav` in `src/main.ts`) since inside a fixed-height block
 > that's what a reader expects.
+
+### Insert a diagram
+
+Run **Insert SFL diagram** from the command palette (or the editor's
+right-click menu) to drop a small starter diagram at the cursor: three shapes,
+two arrows and one shared `Style`. It keeps one blank line around the block,
+leaves the cursor below it so the diagram renders at once, and is a single
+undo step. From there, change it on the canvas, with the palette or in the
+Code view.
+
+### Copy or save a diagram
+
+The header **download** button (also in the Expand modal) takes a diagram out
+of the note:
+
+- **Copy as PNG** / **Copy as SVG** put it on the clipboard, ready to paste
+  into slides, a chat or a document.
+- **Save PNG to vault** / **Save SVG to vault** write `<note>-diagram.png` or
+  `.svg` where Obsidian keeps that note's attachments, and copy the
+  `![[...]]` embed link for it.
+
+An export always shows the whole diagram, however far you have panned or
+zoomed. A PNG gets your theme's background unless you turn that off.
+
+### Settings
+
+**Settings → Stickyflow** has:
+
+- **Diagram height**: how tall a block is when a note opens (it stays
+  resizable by hand).
+- **Open blocks on their code**: show the SFL source first.
+- **Live preview next to the code**: open the editing split with the preview
+  already showing.
+- **PNG resolution** (1x, 2x, 3x) and **Transparent PNG background** for
+  exports.
 
 On **mobile**, and in **export / print / PDF**, it falls back to the static
 tier (`render(sfl) → svg`) — the viewer needs a live, sized DOM, and drag-pan

@@ -34,7 +34,8 @@
 .sfl-preview--interactive {
   display: flex;
   flex-direction: column;
-  height: 480px;
+  /* Set on <body> from the plugin's settings (see src/settings.ts). */
+  height: var(--sfl-block-height, 480px);
   min-height: 220px;
   overflow: hidden;
   resize: vertical;
