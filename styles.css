@@ -55,6 +55,12 @@
   border-bottom: 1px solid var(--background-modifier-border);
 }
 
+/* In the editor Obsidian puts its own "edit this block" button in the top right
+   corner of a rendered block. The header leaves that corner free. */
+.markdown-source-view .cm-preview-code-block .sfl-header {
+  padding-right: 38px;
+}
+
 .sfl-header-info {
   flex: 1 1 auto;
   min-width: 0;
