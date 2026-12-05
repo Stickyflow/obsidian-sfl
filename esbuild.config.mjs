@@ -1,9 +1,8 @@
-// Bundles src/main.ts (+ the real `stickyflow` npm dependency, resolved via
-// the `file:../stickyflow.js` link) into a single main.js. Unlike
-// vscode-sfl-preview — which copies stickyflow.js/dist as static webview
-// media because the extension host and webview are separate processes with
-// no shared bundler — an Obsidian plugin runs directly in the app's own
-// renderer, so stickyflow can be a normal bundled dependency here.
+// Bundles src/main.ts (+ the `stickyflow` npm dependency) into a single
+// main.js. Unlike vscode-sfl-preview — which copies stickyflow.js/dist as
+// static webview media because the extension host and webview are separate
+// processes with no shared bundler — an Obsidian plugin runs directly in the
+// app's own renderer, so stickyflow can be a normal bundled dependency here.
 import esbuild from 'esbuild';
 import { builtinModules } from 'node:module';
 import process from 'node:process';

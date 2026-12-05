@@ -3,10 +3,9 @@
 // viewer (re-adopted from the cache across re-renders) plus header, toolbar and
 // Code view; mobile and export contexts get the static SVG.
 import { type App, type MarkdownPostProcessorContext, MarkdownRenderChild, Platform } from 'obsidian';
-import { createViewer, type Viewer } from 'stickyflow/viewer';
-import { vaultAssetResolver } from './assets';
+import type { Viewer } from 'stickyflow/viewer';
 import { type CacheEntry, cacheKey, DESTROY_GRACE_MS, destroyEntry, viewerCache } from './cache';
-import { bindCanvasNav, bindKeyboardCamera, zoomBy } from './camera';
+import { zoomBy } from './camera';
 import { buildCodeView } from './codeView/codeView';
 import { openExportMenu } from './export';
 import { bindGestures } from './gestures';
@@ -15,6 +14,7 @@ import { SflPreviewModal } from './previewModal';
 import { errorMessage, isExportContext, renderError, renderStatic } from './render';
 import type { SettingsReader } from './settings';
 import { buildToolbar, DIAGRAM_HINT, selectionSummary } from './toolbar';
+import { bindViewerCamera, mountViewer } from './viewerMount';
 import { editableEditorForNote, writeBlockSource } from './writeBack';
 
 export class SflBlock extends MarkdownRenderChild {
@@ -68,13 +68,11 @@ export class SflBlock extends MarkdownRenderChild {
     const rootEl = createDiv('sfl-viewer-root');
     let viewer: Viewer;
     try {
-      viewer = createViewer({
-        container: rootEl,
+      viewer = mountViewer(rootEl, {
         source: this.source,
-        interactive: true,
-        selectable: true,
         diagramId: key,
-        resolveAsset: vaultAssetResolver(this.app, this.ctx.sourcePath),
+        app: this.app,
+        sourcePath: this.ctx.sourcePath,
       });
     } catch (error) {
       rootEl.remove();
@@ -83,7 +81,6 @@ export class SflBlock extends MarkdownRenderChild {
       return;
     }
 
-    viewer.on('ready', () => viewer.fit());
     const settings = this.getSettings();
     const entry: CacheEntry = {
       viewer,
@@ -108,17 +105,10 @@ export class SflBlock extends MarkdownRenderChild {
       editing: null,
       commit: null,
     };
-    entry.unbindNav = bindCanvasNav(viewer, () => {
-      entry.cameraTouched = true;
-    });
-    entry.unbindKeyboard = bindKeyboardCamera(rootEl, entry);
-    const resizeObserver = new ResizeObserver(() => {
-      if (!entry.cameraTouched) {
-        entry.viewer.fit();
-      }
-    });
-    resizeObserver.observe(rootEl);
-    entry.unbindResize = () => resizeObserver.disconnect();
+    const unbinds = bindViewerCamera(rootEl, entry);
+    entry.unbindNav = unbinds.unbindNav;
+    entry.unbindKeyboard = unbinds.unbindKeyboard;
+    entry.unbindResize = unbinds.unbindResize;
 
     viewerCache.set(key, entry);
     this.mountInteractive(container, entry, key);
