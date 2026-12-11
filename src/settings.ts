@@ -44,7 +44,7 @@ export interface SettingsHost extends Plugin {
 // Stored data is merged over the defaults and then checked, so a hand-edited
 // or older data.json can't put a block at a height of "tall" or a scale of 40.
 export function readSettings(stored: unknown): SflSettings {
-  const merged = { ...DEFAULT_SETTINGS, ...(stored && typeof stored === 'object' ? stored : {}) } as SflSettings;
+  const merged: SflSettings = { ...DEFAULT_SETTINGS, ...(stored && typeof stored === 'object' ? stored : {}) };
   const height = Number(merged.blockHeight);
   const scale = Math.round(Number(merged.exportScale));
   return {

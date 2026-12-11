@@ -133,7 +133,7 @@
 
 /* The header button for a selected shape that names a note (noteLinks.ts). It
    sits right after the selection text and reads as a link to that note. */
-.sfl-header-info:has(+ .sfl-note-link) {
+.sfl-header-info.has-note-link {
   flex: 0 1 auto;
 }
 
