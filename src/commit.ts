@@ -17,17 +17,17 @@ export interface CommitterOptions {
   /** Whether the note is open in editing mode. Reading mode blocks every edit. */
   editable: boolean;
   /** Writes `next` into the note in place of `source` (see writeBlockSource). */
-  write(source: string, next: string): SaveResult;
+  write: (source: string, next: string) => SaveResult;
   /** Re-syncs the Code view, toolbar and panes after the draft or view changed. */
-  reconcile(): void;
+  reconcile: () => void;
 }
 
 export interface Committer {
   /** null when edits can be applied, else why not. */
-  blockedReason(): string | null;
+  blockedReason: () => string | null;
   /** Validates and applies `next`, then selects `selectIds`; `flash` highlights
    *  the change. Returns an error message, or null on success. */
-  commit(next: string, selectIds: string[], flash: boolean): string | null;
+  commit: (next: string, selectIds: string[], flash: boolean) => string | null;
 }
 
 export function createCommitter(options: CommitterOptions): Committer {
