@@ -104,6 +104,7 @@ export function bindNoteLinks(ctx: NoteLinkContext): () => void {
 
   const removeButton = (): void => {
     button?.remove();
+    ctx.anchor.removeClass('has-note-link');
     button = null;
   };
 
@@ -125,6 +126,7 @@ export function bindNoteLinks(ctx: NoteLinkContext): () => void {
     });
     created.addClass('sfl-note-link');
     ctx.anchor.after(created);
+    ctx.anchor.addClass('has-note-link');
     button = created;
   };
 
